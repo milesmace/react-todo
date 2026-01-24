@@ -1,0 +1,5 @@
+# Run lint-staged for linting and formatting
+pnpm exec lint-staged
+
+# Run type checking
+pnpm typecheck
