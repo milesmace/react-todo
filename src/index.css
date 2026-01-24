@@ -1,9 +1,15 @@
 @import 'tailwindcss';
 
+/* Set up font */
+@theme {
+  --font-inter: 'Inter', sans-serif;
+  --font-poppins: 'Poppins', sans-serif;
+}
+
 @plugin 'daisyui';
-@plugin "daisyui/theme" {
+@plugin 'daisyui/theme' {
   name: 'todo';
-  default: false;
+  default: true;
   prefersdark: false;
   color-scheme: 'light';
   --color-base-100: oklch(98% 0.001 106.423);
