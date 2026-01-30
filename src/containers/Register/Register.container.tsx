@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { FormBuilder } from '@/components/forms';
 import { FormMessage } from '@/components/forms/utils';
 import { ROUTES } from '@/constants';
+import { useRegister } from '@/hooks';
 import { getBrowserTimezone } from '@/utils';
 
 import {
@@ -14,35 +14,28 @@ import {
 } from './registerForm.constants';
 
 export const RegisterContainer = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const { mutate: register, isPending, isSuccess, error } = useRegister();
 
-  const handleRegister = async (data: RegisterFormData) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      // Add browser timezone to the payload
-      const payload = {
-        ...data,
-        timezone: getBrowserTimezone(),
-      };
-
-      // Simulate API call
-      console.log('Register data:', payload);
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      // Simulate success
-      setSuccess(true);
-    } catch {
-      setError('Registration failed. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
+  const handleRegister = (data: RegisterFormData) => {
+    const payload = {
+      ...data,
+      timezone: getBrowserTimezone(),
+    };
+    register(payload);
   };
 
-  if (success) {
+  const getErrorMessage = (): string => {
+    if (!error?.response?.data) return 'Registration failed. Please try again.';
+    const data = error.response.data;
+    if (data.detail) return data.detail;
+    // Handle field errors (e.g., { email: ["Already exists"] })
+    const firstField = Object.keys(data)[0];
+    const fieldErrors = data[firstField];
+    if (Array.isArray(fieldErrors)) return fieldErrors[0];
+    return 'Registration failed. Please try again.';
+  };
+
+  if (isSuccess) {
     return (
       <div className="card bg-base-100 shadow-xl">
         <div className="card-body items-center text-center">
@@ -66,14 +59,14 @@ export const RegisterContainer = () => {
           Join us today! Fill in the details below.
         </p>
 
-        {error && <FormMessage type="error" message={error} />}
+        {error && <FormMessage type="error" message={getErrorMessage()} />}
 
         <FormBuilder<RegisterFormData>
           schema={registerSchema}
           fields={REGISTER_FIELDS}
           onSubmit={handleRegister}
           defaultValues={REGISTER_DEFAULT_VALUES}
-          isLoading={isLoading}
+          isLoading={isPending}
           mode="onTouched"
           submitLabel="Create Account"
           submitPosition="full"

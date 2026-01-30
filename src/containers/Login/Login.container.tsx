@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { FormBuilder } from '@/components/forms';
 import { FormMessage } from '@/components/forms/utils';
 import { ROUTES } from '@/constants';
+import { useLogin } from '@/hooks';
 
 import {
   loginSchema,
@@ -14,26 +14,18 @@ import {
 
 export const LoginContainer = () => {
   const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { mutate: login, isPending, error } = useLogin();
 
-  const handleLogin = async (data: LoginFormData) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      // Simulate API call
-      console.log('Login data:', data);
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      // On success, navigate to dashboard or home
-      navigate(ROUTES.HOME);
-    } catch {
-      setError('Invalid email or password. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
+  const handleLogin = (data: LoginFormData) => {
+    login(data, {
+      onSuccess: () => {
+        navigate(ROUTES.HOME);
+      },
+    });
   };
+
+  const errorMessage =
+    error?.response?.data?.detail || 'Invalid email or password.';
 
   return (
     <div className="card bg-base-100 shadow-xl">
@@ -43,14 +35,14 @@ export const LoginContainer = () => {
           Welcome back! Please enter your credentials.
         </p>
 
-        {error && <FormMessage type="error" message={error} />}
+        {error && <FormMessage type="error" message={errorMessage} />}
 
         <FormBuilder<LoginFormData>
           schema={loginSchema}
           fields={LOGIN_FIELDS}
           onSubmit={handleLogin}
           defaultValues={LOGIN_DEFAULT_VALUES}
-          isLoading={isLoading}
+          isLoading={isPending}
           mode="onTouched"
           submitLabel="Sign In"
           submitPosition="full"
