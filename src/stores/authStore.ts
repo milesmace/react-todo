@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { authService } from '@/api/services';
 import type { User } from '@/types';
 
 type AuthState = {
@@ -20,6 +21,7 @@ type AuthActions = {
   login: (accessToken: string, user: User) => void;
   logout: () => void;
   reset: () => void;
+  initializeAuth: () => Promise<void>;
 };
 
 type AuthStore = AuthState & AuthActions;
@@ -61,6 +63,38 @@ export const useAuthStore = create<AuthStore>((set) => ({
     }),
 
   reset: () => set(initialState),
+
+  initializeAuth: async () => {
+    const state = useAuthStore.getState();
+
+    // Already initialized, skip
+    if (state.isInitialized) {
+      return;
+    }
+
+    // Set loading state
+    state.setLoading(true);
+
+    try {
+      // Attempt to refresh token using HTTP-only cookie
+      const accessToken = await authService.refreshToken();
+
+      if (accessToken) {
+        // Successfully refreshed - user is authenticated
+        state.setAccessToken(accessToken);
+      } else {
+        // No valid refresh token - user is not authenticated
+        state.setAccessToken(null);
+      }
+    } catch {
+      // Error refreshing - user is not authenticated
+      state.setAccessToken(null);
+    } finally {
+      // Mark as initialized and stop loading
+      state.setLoading(false);
+      state.setInitialized(true);
+    }
+  },
 }));
 
 // Selectors for common access patterns

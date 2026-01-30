@@ -12,8 +12,6 @@ const apiClient: AxiosInstance = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  // Include cookies (HTTP-only refresh token) in requests
-  withCredentials: true,
 });
 
 // Flag to prevent multiple refresh attempts

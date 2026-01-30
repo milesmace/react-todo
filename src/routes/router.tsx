@@ -2,18 +2,33 @@ import { createBrowserRouter } from 'react-router-dom';
 
 import { ROUTES } from '@/constants';
 import { HomePage, LoginPage, RegisterPage } from '@/pages';
+import { ProtectedRoute } from '@/routes/ProtectedRoute';
+import { PublicRoute } from '@/routes/PublicRoute';
 
 export const router = createBrowserRouter([
+  // Public routes
   {
-    path: ROUTES.HOME,
-    element: <HomePage />,
+    element: <PublicRoute />,
+    children: [
+      {
+        path: ROUTES.LOGIN,
+        element: <LoginPage />,
+      },
+      {
+        path: ROUTES.REGISTER,
+        element: <RegisterPage />,
+      },
+    ],
   },
+
+  // Protected routes
   {
-    path: ROUTES.LOGIN,
-    element: <LoginPage />,
-  },
-  {
-    path: ROUTES.REGISTER,
-    element: <RegisterPage />,
+    element: <ProtectedRoute />,
+    children: [
+      {
+        path: ROUTES.HOME,
+        element: <HomePage />,
+      },
+    ],
   },
 ]);

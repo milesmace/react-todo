@@ -1,7 +1,20 @@
+import { useEffect } from 'react';
 import { RouterProvider } from 'react-router-dom';
 
 import { router } from '@/routes';
+import { useAuthStore } from '@/stores';
 
-const App = () => <RouterProvider router={router} />;
+const App = () => {
+  const { isInitialized, initializeAuth } = useAuthStore();
+
+  // Initialize auth on app mount (attempts to refresh token from cookie)
+  useEffect(() => {
+    if (!isInitialized) {
+      initializeAuth();
+    }
+  }, [isInitialized, initializeAuth]);
+
+  return <RouterProvider router={router} />;
+};
 
 export default App;
