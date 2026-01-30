@@ -1,6 +1,7 @@
 /// <reference types="vitest" />
 /// <reference types="vite/client" />
 
+import fs from 'node:fs';
 import path from 'node:path';
 
 import tailwindcss from '@tailwindcss/vite';
@@ -44,12 +45,33 @@ const commonConfig: UserConfig = {
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    host: 'app.todoapp.local',
+  },
 };
 
 export default defineConfig(({ mode }): UserConfig => {
   /* Load environment variables based on the mode */
   const env = loadEnv(mode, process.cwd(), '');
   const PORT = parseInt(env.PORT) || 5173;
+
+  /* Build HTTPS config from environment variables */
+  const httpsKeyPath = env.VITE_SSL_KEY_PATH;
+  const httpsCertPath = env.VITE_SSL_CERT_PATH;
+  const httpsConfig =
+    httpsKeyPath && httpsCertPath
+      ? {
+          key: fs.readFileSync(path.resolve(__dirname, httpsKeyPath)),
+          cert: fs.readFileSync(path.resolve(__dirname, httpsCertPath)),
+        }
+      : undefined;
+
+  const serverConfig = {
+    ...commonConfig.server,
+    strictPort: true,
+    port: PORT,
+    ...(httpsConfig && { https: httpsConfig }),
+  };
 
   /* Production-specific configuration */
   if (mode === 'production') {
@@ -59,10 +81,7 @@ export default defineConfig(({ mode }): UserConfig => {
         sourcemap: 'hidden',
         minify: 'esbuild',
       },
-      server: {
-        strictPort: true,
-        port: PORT,
-      },
+      server: serverConfig,
     };
   }
 
@@ -73,12 +92,12 @@ export default defineConfig(({ mode }): UserConfig => {
       build: {
         sourcemap: 'inline',
       },
-      server: {
-        strictPort: true,
-        port: PORT,
-      },
+      server: serverConfig,
     };
   }
 
-  return commonConfig;
+  return {
+    ...commonConfig,
+    server: serverConfig,
+  };
 });
