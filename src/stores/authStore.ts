@@ -47,10 +47,9 @@ export const useAuthStore = create<AuthStore>((set) => ({
 
   setInitialized: (initialized) => set({ isInitialized: initialized }),
 
-  login: (accessToken, user) =>
+  login: (accessToken) =>
     set({
       accessToken,
-      user,
       isAuthenticated: true,
       isLoading: false,
     }),

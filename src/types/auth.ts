@@ -14,7 +14,6 @@ export type LoginRequest = {
 
 export type LoginResponse = {
   access: string;
-  user: User;
 };
 
 export type RegisterRequest = {
