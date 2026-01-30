@@ -1,2 +1,3 @@
-export { default as apiClient } from './client';
+export { apiClient } from './client';
 export { queryClient } from './queryClient';
+export * from './services';
