@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { useToastStore } from '@/stores/toastStore';
 import type { ToastOptions, ToastType } from '@/types/toast';
@@ -17,6 +18,7 @@ type UseToastReturn = {
 };
 
 export const useToast = (): UseToastReturn => {
+  const navigate = useNavigate();
   const addToast = useToastStore((state) => state.addToast);
   const removeToast = useToastStore((state) => state.removeToast);
   const clearAll = useToastStore((state) => state.clearAll);
@@ -36,9 +38,13 @@ export const useToast = (): UseToastReturn => {
 
   const toast = useCallback(
     (message: string, options?: ToastOptions) => {
+      if (options?.redirectTo) {
+        navigate(options.redirectTo);
+      }
+
       createToastFunction('neutral')(message, options);
     },
-    [createToastFunction],
+    [createToastFunction, navigate],
   ) as ToastFunction & {
     success: ToastFunction;
     error: ToastFunction;
