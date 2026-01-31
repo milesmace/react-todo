@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { RouterProvider } from 'react-router-dom';
 
+import { ToastContainer } from '@/containers';
 import { router } from '@/routes';
 import { useAuthStore } from '@/stores';
 
@@ -14,7 +15,12 @@ const App = () => {
     }
   }, [isInitialized, initializeAuth]);
 
-  return <RouterProvider router={router} />;
+  return (
+    <>
+      <RouterProvider router={router} />
+      <ToastContainer />
+    </>
+  );
 };
 
 export default App;

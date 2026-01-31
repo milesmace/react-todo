@@ -1,0 +1,60 @@
+import { useCallback } from 'react';
+
+import { useToastStore } from '@/stores/toastStore';
+import type { ToastOptions, ToastType } from '@/types/toast';
+
+type ToastFunction = (message: string, options?: ToastOptions) => void;
+
+type UseToastReturn = {
+  toast: ToastFunction & {
+    success: ToastFunction;
+    error: ToastFunction;
+    info: ToastFunction;
+    warn: ToastFunction;
+  };
+  removeToast: (id: string) => void;
+  clearAll: () => void;
+};
+
+export const useToast = (): UseToastReturn => {
+  const addToast = useToastStore((state) => state.addToast);
+  const removeToast = useToastStore((state) => state.removeToast);
+  const clearAll = useToastStore((state) => state.clearAll);
+
+  const createToastFunction = useCallback(
+    (type: ToastType): ToastFunction =>
+      (message: string, options?: ToastOptions) => {
+        addToast({
+          type,
+          message,
+          id: options?.id,
+          durationInMs: options?.duration,
+        });
+      },
+    [addToast],
+  );
+
+  const toast = useCallback(
+    (message: string, options?: ToastOptions) => {
+      createToastFunction('neutral')(message, options);
+    },
+    [createToastFunction],
+  ) as ToastFunction & {
+    success: ToastFunction;
+    error: ToastFunction;
+    info: ToastFunction;
+    warn: ToastFunction;
+  };
+
+  // Attach typed methods to toast function
+  toast.success = createToastFunction('success');
+  toast.error = createToastFunction('error');
+  toast.info = createToastFunction('info');
+  toast.warn = createToastFunction('warning');
+
+  return {
+    toast,
+    removeToast,
+    clearAll,
+  };
+};
