@@ -8,7 +8,7 @@ export type Toast = {
 };
 
 export type ToastOptions = {
+  id?: string;
   duration?: number;
   redirectTo?: string;
-  id?: string;
 };

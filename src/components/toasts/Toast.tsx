@@ -107,23 +107,25 @@ export const Toast = ({
 
   return (
     <div
-      className={`alert ${alertTypeClass} shadow-lg transition-all duration-300 ease-in-out ${
+      className={`alert ${alertTypeClass} max-h-25 min-h-12 w-xs cursor-pointer overflow-y-auto py-2 shadow-lg transition-all duration-300 ease-in-out active:translate-y-1 active:scale-97 ${
         isVisible && !isRemoving
           ? 'translate-x-0 opacity-100'
           : 'translate-x-full opacity-0'
       }`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onClick={handleClose}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleClose();
+        }
+      }}
+      aria-label="Click to dismiss toast"
     >
-      <span>{message}</span>
-      <button
-        type="button"
-        className="btn btn-sm btn-ghost btn-circle border-0 shadow-none backdrop-blur-sm hover:bg-white/20"
-        onClick={handleClose}
-        aria-label="Close toast"
-      >
-        ✕
-      </button>
+      <p>{message}</p>
     </div>
   );
 };
