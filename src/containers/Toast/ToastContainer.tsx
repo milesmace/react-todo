@@ -1,5 +1,5 @@
-import { Toast } from '@/components/toasts';
-import { useToastStore, selectToasts } from '@/stores/toastStore';
+import { Toast } from '@/components';
+import { useToastStore, selectToasts } from '@/stores';
 
 export const ToastContainer = () => {
   const toasts = useToastStore(selectToasts);
