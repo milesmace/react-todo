@@ -1,8 +1,8 @@
 import axios, { AxiosError } from 'axios';
 
+import { authService } from '@/api/services';
 import { ENV_VARS } from '@/constants';
 import { useAuthStore } from '@/stores';
-import type { RefreshResponse } from '@/types';
 
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
@@ -81,25 +81,30 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // Refresh token is sent automatically via HTTP-only cookie
-        const response = await axios.post<RefreshResponse>(
-          `${ENV_VARS.API_BASE_URL}/auth/login/refresh/`,
-          {},
-          { withCredentials: true },
-        );
+        // Use authService to refresh token (reuses centralized logic)
+        const accessToken = await authService.refreshToken();
 
-        const { access } = response.data;
+        if (accessToken) {
+          // Update access token in Zustand store
+          useAuthStore.getState().setAccessToken(accessToken);
 
-        // Update access token in Zustand store
-        useAuthStore.getState().setAccessToken(access);
+          processQueue(null, accessToken);
+          isRefreshing = false;
 
-        processQueue(null, access);
-        isRefreshing = false;
+          if (originalRequest.headers) {
+            originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+          }
+          return apiClient(originalRequest);
+        } else {
+          // Refresh failed - no valid refresh token
+          processQueue(new Error('Token refresh failed'), null);
+          isRefreshing = false;
 
-        if (originalRequest.headers) {
-          originalRequest.headers.Authorization = `Bearer ${access}`;
+          // Logout user on refresh failure
+          useAuthStore.getState().logout();
+
+          return Promise.reject(new Error('Token refresh failed'));
         }
-        return apiClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
         isRefreshing = false;
