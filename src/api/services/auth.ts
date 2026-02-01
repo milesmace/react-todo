@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 import { apiClient } from '@/api';
-import { ENV_VARS } from '@/constants';
+import { API_ROUTES, ENV_VARS } from '@/constants';
 import type {
   LoginRequest,
   LoginResponse,
@@ -13,15 +13,19 @@ import type {
 
 export const authService = {
   login: async (data: LoginRequest): Promise<LoginResponse> => {
-    const response = await apiClient.post<LoginResponse>('/auth/login/', data, {
-      withCredentials: true,
-    });
+    const response = await apiClient.post<LoginResponse>(
+      API_ROUTES.LOGIN,
+      data,
+      {
+        withCredentials: true,
+      },
+    );
     return response.data;
   },
 
   register: async (data: RegisterRequest): Promise<RegisterResponse> => {
     const response = await apiClient.post<RegisterResponse>(
-      '/auth/register/',
+      API_ROUTES.REGISTER,
       data,
     );
     return response.data;
@@ -36,7 +40,7 @@ export const authService = {
     try {
       // Use plain axios to avoid interceptors interfering
       const response = await axios.post<RefreshResponse>(
-        `${ENV_VARS.API_BASE_URL}/auth/login/refresh/`,
+        `${ENV_VARS.API_BASE_URL}${API_ROUTES.REFRESH_TOKEN}`,
         {},
         { withCredentials: true },
       );
@@ -48,7 +52,7 @@ export const authService = {
   },
 
   verifyEmail: async (data: VerifyEmailRequest): Promise<void> => {
-    const response = await apiClient.post<void>('/auth/verify-email/', {
+    const response = await apiClient.post<void>(API_ROUTES.VERIFY_EMAIL, {
       data,
     });
     return response.data;

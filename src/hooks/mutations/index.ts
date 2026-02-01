@@ -1,3 +1,1 @@
-export { useLogin } from './useLogin.hook';
-export { useRegister } from './useRegister.hook';
-export { useVerifyEmail } from './useVerifyEmail.hook';
+export { useLogin, useRegister, useVerifyEmail } from './useAuthApis.hook';

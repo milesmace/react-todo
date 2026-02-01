@@ -3,12 +3,14 @@ import { AxiosError } from 'axios';
 
 import { authService } from '@/api/services';
 import { useAuthStore } from '@/stores';
-import type { LoginRequest, LoginResponse } from '@/types';
-
-type ApiErrorResponse = {
-  detail?: string;
-  [key: string]: string | string[] | undefined;
-};
+import type {
+  ApiErrorResponse,
+  LoginRequest,
+  LoginResponse,
+  RegisterRequest,
+  RegisterResponse,
+  VerifyEmailRequest,
+} from '@/types';
 
 export const useLogin = () => {
   const setAccessToken = useAuthStore((state) => state.setAccessToken);
@@ -22,3 +24,13 @@ export const useLogin = () => {
     },
   );
 };
+
+export const useRegister = () =>
+  useMutation<RegisterResponse, AxiosError<ApiErrorResponse>, RegisterRequest>({
+    mutationFn: authService.register,
+  });
+
+export const useVerifyEmail = () =>
+  useMutation<void, AxiosError<ApiErrorResponse>, VerifyEmailRequest>({
+    mutationFn: authService.verifyEmail,
+  });
