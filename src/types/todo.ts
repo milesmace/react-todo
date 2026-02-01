@@ -15,3 +15,16 @@ export type TodoGroup = {
   created_at: string;
   updated_at: string;
 };
+
+export type CreateTodoRequest = {
+  title: string;
+  description?: string;
+  group: number;
+};
+
+export type UpdateTodoRequest = {
+  title?: string;
+  description?: string;
+  completed?: boolean;
+  group?: number;
+};
