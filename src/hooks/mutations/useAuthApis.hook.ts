@@ -28,7 +28,12 @@ export const useLogin = () => {
 export const useLogout = () => {
   const logout = useAuthStore((state) => state.logout);
 
-  return () => logout();
+  return useMutation<void, AxiosError<ApiErrorResponse>, void>({
+    mutationFn: authService.logout,
+    onSuccess: () => {
+      logout();
+    },
+  });
 };
 
 export const useRegister = () =>

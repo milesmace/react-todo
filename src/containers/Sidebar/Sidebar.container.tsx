@@ -9,7 +9,7 @@ import { NAV_ITEMS } from './Sidebar.constants';
 
 export const Sidebar = () => {
   const { user } = useAuthStore();
-  const logout = useLogout();
+  const { mutate: logout } = useLogout();
   const { toast } = useToast();
 
   const handleOpenLogoutModal = () => {

@@ -32,6 +32,17 @@ export const authService = {
     return response.data;
   },
 
+  logout: async (): Promise<void> => {
+    const response = await apiClient.post<void>(
+      API_ROUTES.LOGOUT,
+      {},
+      {
+        withCredentials: true,
+      },
+    );
+    return response.data;
+  },
+
   /**
    * Attempts to refresh the access token using the refresh token in HTTP-only cookie.
    * Uses plain axios (not apiClient) to avoid interceptor interference.
