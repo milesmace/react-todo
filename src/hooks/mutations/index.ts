@@ -1,4 +1,9 @@
-export { useLogin, useRegister, useVerifyEmail } from './useAuthApis.hook';
+export {
+  useLogin,
+  useRegister,
+  useVerifyEmail,
+  useLogout,
+} from './useAuthApis.hook';
 export {
   useCreateTodo,
   useUpdateTodo,

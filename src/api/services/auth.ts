@@ -9,6 +9,7 @@ import type {
   RegisterResponse,
   RefreshResponse,
   VerifyEmailRequest,
+  User,
 } from '@/types';
 
 export const authService = {
@@ -55,6 +56,11 @@ export const authService = {
     const response = await apiClient.post<void>(API_ROUTES.VERIFY_EMAIL, {
       data,
     });
+    return response.data;
+  },
+
+  me: async (): Promise<User> => {
+    const response = await apiClient.get<User>(API_ROUTES.ME);
     return response.data;
   },
 };

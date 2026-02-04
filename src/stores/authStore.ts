@@ -82,6 +82,9 @@ export const useAuthStore = create<AuthStore>((set) => ({
       if (accessToken) {
         // Successfully refreshed - user is authenticated
         state.setAccessToken(accessToken);
+
+        const user = await authService.me();
+        state.setUser(user);
       } else {
         // No valid refresh token - user is not authenticated
         state.setAccessToken(null);
