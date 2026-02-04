@@ -3,6 +3,7 @@ export type Todo = {
   title: string;
   description: string;
   completed: boolean;
+  due_date: string;
   created_at: string;
   updated_at: string;
   group: number;
@@ -19,6 +20,7 @@ export type TodoGroup = {
 export type CreateTodoRequest = {
   title: string;
   description?: string;
+  due_date?: string;
   group: number;
 };
 
@@ -26,5 +28,6 @@ export type UpdateTodoRequest = {
   title?: string;
   description?: string;
   completed?: boolean;
+  due_date?: string;
   group?: number;
 };
