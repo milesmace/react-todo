@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom';
 
+import { FullPageLoader } from '@/components/loaders';
 import { ROUTES } from '@/constants';
 import { useAuthStore } from '@/stores';
 
@@ -8,7 +9,7 @@ export const ProtectedRoute = () => {
 
   // Show loading while checking authentication or refreshing token
   if (isLoading || !isInitialized) {
-    return <div>Loading...</div>;
+    return <FullPageLoader />;
   }
 
   // Redirect to login if not authenticated (after checking refresh token)
